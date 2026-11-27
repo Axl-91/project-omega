@@ -54,10 +54,11 @@ namespace LevelLoader {
                 auto spawnTile =
                     roomJson.at("spawn")
                         .get<std::array<int, 2>>();
+
                 Vector2 spawnPoint = {
-                    (float)(spawnTile[0] *
-                            Config::TILE_SIZE),
-                    (float)(spawnTile[1] *
+                    (spawnTile[0] + 0.5f) *
+                        Config::TILE_SIZE,
+                    (float)((spawnTile[1] + 1) *
                             Config::TILE_SIZE)};
 
                 rooms.emplace_back(tileData, spawnPoint);

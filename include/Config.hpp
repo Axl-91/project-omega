@@ -18,4 +18,7 @@ namespace Config {
     constexpr float PLAYER_SPEED = 150.0f;
     constexpr float PLAYER_WIDTH = 16.0f;
     constexpr float PLAYER_HEIGHT = 22.0f;
+
+    // total seconds of the death effect
+    constexpr float DEATH_DURATION = 0.3f;
 } // namespace Config

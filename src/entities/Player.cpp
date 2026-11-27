@@ -96,7 +96,12 @@ void Player::Update(float deltaTime, const Level &level) {
 }
 
 void Player::Respawn(Vector2 spawnPoint) {
-    position = spawnPoint;
+    // spawnPoint is where the feet go (bottom-center). The
+    // skin keeps the player from starting exactly flush
+    // with the floor, same as in room transitions.
+    position = {spawnPoint.x - Config::PLAYER_WIDTH / 2.0f,
+                spawnPoint.y - Config::PLAYER_HEIGHT -
+                    Physics::COLLISION_EPSILON};
     velocity = {0.0f, 0.0f};
     onGround = false;
     isJumping = false;
