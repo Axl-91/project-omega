@@ -34,6 +34,20 @@ class Player {
         position = newPosition;
     }
 
+    Rectangle GetBounds() const {
+        return {position.x, position.y, width, height};
+    }
+
+    /**
+     * @brief Teleports the player to `spawnPoint` and
+     * resets all movement state.
+     *
+     * Unlike SetPosition(), this also clears velocity, jump
+     * state and coyote time, so the player doesn't keep the
+     * fall speed from before dying.
+     */
+    void Respawn(Vector2 spawnPoint);
+
   private:
     Vector2 position;
     Vector2 velocity;

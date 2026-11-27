@@ -95,6 +95,14 @@ void Player::Update(float deltaTime, const Level &level) {
     }
 }
 
+void Player::Respawn(Vector2 spawnPoint) {
+    position = spawnPoint;
+    velocity = {0.0f, 0.0f};
+    onGround = false;
+    isJumping = false;
+    coyoteTimeCounter = 0.0f;
+}
+
 void Player::Draw() const {
     DrawRectangleV(position, {width, height}, color);
 }

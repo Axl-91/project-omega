@@ -1,4 +1,6 @@
+#include "Config.hpp"
 #include "world/LevelLoader.hpp"
+#include <array>
 #include <fstream>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
@@ -17,7 +19,8 @@ namespace LevelLoader {
      *
      * @throws std::runtime_error if the file doesn't exist,
      * is malformed, or is missing the expected "rooms"
-     * field.
+     * field, or if a room is missing its "tiles" or
+     * "spawn" field.
      */
     std::vector<Level> LoadRooms(const std::string &path) {
         std::ifstream file(path);
@@ -39,11 +42,30 @@ namespace LevelLoader {
         }
 
         std::vector<Level> rooms;
-        for (const auto &roomJson : data.at("rooms")) {
-            auto tileData =
-                roomJson.at("tiles")
-                    .get<std::vector<std::vector<int>>>();
-            rooms.emplace_back(tileData);
+        try {
+            for (const auto &roomJson : data.at("rooms")) {
+                auto tileData =
+                    roomJson.at("tiles")
+                        .get<std::vector<
+                            std::vector<int>>>();
+
+                // "spawn" is [col, row] in tile
+                // coordinates, converted here to pixels.
+                auto spawnTile =
+                    roomJson.at("spawn")
+                        .get<std::array<int, 2>>();
+                Vector2 spawnPoint = {
+                    (float)(spawnTile[0] *
+                            Config::TILE_SIZE),
+                    (float)(spawnTile[1] *
+                            Config::TILE_SIZE)};
+
+                rooms.emplace_back(tileData, spawnPoint);
+            }
+        } catch (const nlohmann::json::exception &e) {
+            throw std::runtime_error(
+                "Rooms Error: Invalid room in " + path +
+                ": " + e.what());
         }
 
         if (rooms.empty()) {

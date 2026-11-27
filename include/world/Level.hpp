@@ -1,17 +1,34 @@
 #pragma once
 
-#include <raylib.h>
+#include "TileType.hpp"
+#include "raylib.h"
 #include <vector>
-
-using tilesVector = std::vector<std::vector<int>>;
 
 class Level {
   public:
-    explicit Level(const tilesVector &tileData);
+    /**
+     * @brief Builds a room from a grid of tile IDs.
+     *
+     * @param tileData Grid of TileType values, indexed as
+     * tileData[row][col].
+     * @param spawnPoint Top-left position, in pixels, where
+     * the player (re)appears in this room.
+     */
+    Level(const std::vector<std::vector<int>> &tileData,
+          Vector2 spawnPoint);
 
     void Draw() const;
     std::vector<Rectangle> GetSolidTiles() const;
+    std::vector<Rectangle> GetHazardTiles() const;
+
+    /** @brief Top-left position, in pixels, where the
+     * player (re)spawns. */
+    Vector2 GetSpawnPoint() const { return spawnPoint; }
 
   private:
-    tilesVector tiles;
+    std::vector<Rectangle>
+    GetTileRects(TileType type) const;
+
+    std::vector<std::vector<int>> tiles;
+    Vector2 spawnPoint;
 };

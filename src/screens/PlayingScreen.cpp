@@ -8,7 +8,7 @@
 
 static void DrawControlsHint() {
     const char *hintsStr =
-        "Use W/D to move, SPACE to jump, P to pause";
+        "Use A/D to move, SPACE to jump, P to pause";
     int hintsFontSize = GetFontDefault().baseSize;
     int titleWidth = MeasureText(hintsStr, hintsFontSize);
 
@@ -18,17 +18,37 @@ static void DrawControlsHint() {
     DrawText(hintsStr, posX, posY, hintsFontSize, WHITE);
 }
 
+static bool
+TouchesAny(const Rectangle &rect,
+           const std::vector<Rectangle> &tiles) {
+    for (const Rectangle &tile : tiles) {
+        if (CheckCollisionRecs(rect, tile))
+            return true;
+    }
+    return false;
+}
+
 // TODO: We need another way to read our first level
 // TODO: startingPosition should come from the level
 PlayingScreen::PlayingScreen()
     : roomManager("assets/levels/level1.json"),
-      player({Config::VIRTUAL_WIDTH / 2.0f,
-              Config::VIRTUAL_HEIGHT / 2.0f},
+      player(roomManager.GetCurrentLevel().GetSpawnPoint(),
              Config::PLAYER_SPEED, MAROON) {}
 
 ScreenResult PlayingScreen::Update(float deltaTime) {
     player.Update(deltaTime, roomManager.GetCurrentLevel());
     roomManager.CheckRoomTransition(player);
+
+    // Checked after the room transition so we test the room
+    // the player is in now.
+    const Level &level = roomManager.GetCurrentLevel();
+    bool hitHazard = TouchesAny(player.GetBounds(),
+                                level.GetHazardTiles());
+    bool fellOut =
+        player.GetPosition().y > Config::VIRTUAL_HEIGHT;
+    if (hitHazard || fellOut) {
+        player.Respawn(level.GetSpawnPoint());
+    }
 
     if (IsKeyPressed(KEY_P)) {
         ScreenResult result;
