@@ -1,6 +1,7 @@
 #include "Config.hpp"
 #include "app/GameScreen.hpp"
 #include "raylib.h"
+#include "screens/ErrorScreen.hpp"
 #include "screens/MainMenuScreen.hpp"
 #include "screens/PlayingScreen.hpp"
 
@@ -21,8 +22,16 @@ ScreenResult MainMenuScreen::Update(float deltaTime) {
     if (IsKeyPressed(KEY_ENTER)) {
         ScreenResult result;
         if (selectedOption == 0) {
-            result.nextScreen =
-                std::make_unique<PlayingScreen>();
+            try {
+                result.nextScreen =
+                    std::make_unique<PlayingScreen>();
+            } catch (const std::exception &e) {
+                TraceLog(LOG_ERROR,
+                         "Could not start the game: %s",
+                         e.what());
+                result.nextScreen =
+                    std::make_unique<ErrorScreen>(e.what());
+            }
         } else {
             result.quit = true;
         }
