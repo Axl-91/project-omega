@@ -20,6 +20,7 @@ class Level {
     void Draw() const;
     std::vector<Rectangle> GetSolidTiles() const;
     std::vector<Rectangle> GetHazardTiles() const;
+    std::vector<Rectangle> GetGoalTiles() const;
 
     /** @brief Top-left position, in pixels, where the
      * player (re)spawns. */

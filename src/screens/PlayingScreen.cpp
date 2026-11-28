@@ -64,6 +64,16 @@ ScreenResult PlayingScreen::Update(float deltaTime) {
         roomManager.CheckRoomTransition(player);
 
         const Level &level = roomManager.GetCurrentLevel();
+
+        // Goal is checked before hazards
+        if (TouchesAny(player.GetBounds(),
+                       level.GetGoalTiles())) {
+            ScreenResult result;
+            result.nextScreen =
+                std::make_unique<MainMenuScreen>();
+            return result;
+        }
+
         bool hitHazard = TouchesAny(player.GetBounds(),
                                     level.GetHazardTiles());
         bool fellOut =

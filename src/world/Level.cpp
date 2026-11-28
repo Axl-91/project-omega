@@ -16,9 +16,11 @@ void Level::Draw() const {
                 color = DARKGRAY;
             } else if (tile == (int)TileType::Hazard) {
                 color = RED;
+            } else if (tile == (int)TileType::Goal) {
+                color = GREEN;
             } else {
-                continue; // empty (or unknown) tile,
-                          // nothing to draw
+                // empty (or unknown) tile, nothing to draw
+                continue;
             }
 
             DrawRectangle(col * Config::TILE_SIZE,
@@ -35,6 +37,10 @@ std::vector<Rectangle> Level::GetSolidTiles() const {
 
 std::vector<Rectangle> Level::GetHazardTiles() const {
     return GetTileRects(TileType::Hazard);
+}
+
+std::vector<Rectangle> Level::GetGoalTiles() const {
+    return GetTileRects(TileType::Goal);
 }
 
 std::vector<Rectangle>
