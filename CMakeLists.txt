@@ -36,9 +36,11 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
 )
 
-add_custom_command(
-    TARGET ${PROJECT_NAME} POST_BUILD
+# Copy assets on every build. A POST_BUILD step only runs when the binary
+# relinks, so editing a level JSON alone would not be picked up.
+add_custom_target(copy_assets
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-    ${CMAKE_SOURCE_DIR}/assets
-    $<TARGET_FILE_DIR:${PROJECT_NAME}>/assets
+        ${CMAKE_SOURCE_DIR}/assets ${CMAKE_BINARY_DIR}/bin/assets
+    COMMENT "Copying assets"
 )
+add_dependencies(${PROJECT_NAME} copy_assets)
