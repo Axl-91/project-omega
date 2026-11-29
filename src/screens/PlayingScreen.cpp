@@ -1,11 +1,20 @@
 #include "Config.hpp"
 #include "app/GameScreen.hpp"
+#include "app/Settings.hpp"
 #include "raylib.h"
+#include "screens/GameOverScreen.hpp"
 #include "screens/MainMenuScreen.hpp"
 #include "screens/PauseScreen.hpp"
 #include "screens/PlayingScreen.hpp"
 #include "world/RoomManager.hpp"
 #include <cmath>
+#include <cstddef>
+
+namespace {
+    const Settings::Values &settings() {
+        return Settings::Get();
+    }
+} // namespace
 
 static void DrawControlsHint() {
     const char *hintsStr =
@@ -29,10 +38,11 @@ TouchesAny(const Rectangle &rect,
     return false;
 }
 
-PlayingScreen::PlayingScreen()
-    : roomManager(Config::INIT_LEVEL),
+PlayingScreen::PlayingScreen(std::size_t levelIndex)
+    : levelIndex(levelIndex),
+      roomManager(settings().levels.at(levelIndex)),
       player(roomManager.GetCurrentLevel().GetSpawnPoint(),
-             Config::PLAYER_SPEED, MAROON) {
+             settings().player.speed, MAROON) {
     player.Respawn(
         roomManager.GetCurrentLevel().GetSpawnPoint());
 }
@@ -43,7 +53,7 @@ void PlayingScreen::UpdateDeathEffect(float deltaTime) {
     // Respawn at the darkest point so the teleport is
     // hidden by the fade.
     if (!respawned &&
-        deathTimer <= Config::DEATH_DURATION / 2.0f) {
+        deathTimer <= settings().deathDuration / 2.0f) {
         player.Respawn(
             roomManager.GetCurrentLevel().GetSpawnPoint());
         respawned = true;
@@ -67,8 +77,14 @@ ScreenResult PlayingScreen::Update(float deltaTime) {
         if (TouchesAny(player.GetBounds(),
                        level.GetGoalTiles())) {
             ScreenResult result;
-            result.nextScreen =
-                std::make_unique<MainMenuScreen>();
+            if (levelIndex + 1 < settings().levels.size()) {
+                result.nextScreen =
+                    std::make_unique<PlayingScreen>(
+                        levelIndex + 1);
+            } else {
+                result.nextScreen =
+                    std::make_unique<GameOverScreen>();
+            }
             return result;
         }
 
@@ -77,7 +93,7 @@ ScreenResult PlayingScreen::Update(float deltaTime) {
         bool fellOut =
             player.GetPosition().y > Config::VIRTUAL_HEIGHT;
         if (hitHazard || fellOut) {
-            deathTimer = Config::DEATH_DURATION;
+            deathTimer = settings().deathDuration;
             respawned = false;
         }
     }
@@ -114,7 +130,7 @@ void PlayingScreen::Draw() const {
         // Progress goes 0 -> 1 over the effect; darkness
         // peaks at 0.5 and fades back out.
         float progress =
-            1.0f - deathTimer / Config::DEATH_DURATION;
+            1.0f - deathTimer / settings().deathDuration;
         float darkness =
             1.0f - fabsf(2.0f * progress - 1.0f);
         DrawRectangle(0, 0, Config::VIRTUAL_WIDTH,

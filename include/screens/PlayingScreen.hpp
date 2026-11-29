@@ -3,10 +3,11 @@
 #include "app/GameScreen.hpp"
 #include "entities/Player.hpp"
 #include "world/RoomManager.hpp"
+#include <cstddef>
 
 class PlayingScreen : public GameScreen {
   public:
-    PlayingScreen();
+    explicit PlayingScreen(std::size_t levelIndex = 0);
 
     ScreenResult Update(float deltaTime) override;
     void Draw() const override;
@@ -14,6 +15,7 @@ class PlayingScreen : public GameScreen {
   private:
     RoomManager roomManager;
     Player player;
+    std::size_t levelIndex;
 
     /**
      * @brief Advances the death effect, respawning the
