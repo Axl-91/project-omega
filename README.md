@@ -98,7 +98,9 @@ Levels live in `assets/levels/` as JSON. Each room is a grid of tile IDs
 - [x] Levels loaded from JSON files
 - [x] Hazard tiles, per-room respawn and death effect
 - [x] Level goal tile (returns to the main menu for now)
-
+- [x] Friendly error screen when a level fails to load
+- [x] Validate level grid size against the tile size and virtual resolution
+      
 ### Pending
 
 - [ ] Level progression (next level, level select)
@@ -107,5 +109,4 @@ Levels live in `assets/levels/` as JSON. Each room is a grid of tile IDs
 - [ ] Moving platforms
 - [ ] Sprites/animation instead of plain rectangles
 - [ ] Sound effects and music
-- [ ] Friendly error screen when a level fails to load
-- [ ] Validate level grid size against the tile size and virtual resolution
+
