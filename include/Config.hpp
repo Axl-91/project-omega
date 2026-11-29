@@ -14,6 +14,8 @@ namespace Config {
     constexpr int FPS = 60;
 
     static const int TILE_SIZE = 16;
+    static const char *INIT_LEVEL =
+        "assets/levels/level1.json";
 
     constexpr float PLAYER_SPEED = 150.0f;
     constexpr float PLAYER_WIDTH = 16.0f;

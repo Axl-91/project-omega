@@ -2,8 +2,9 @@
 
 #include "entities/Player.hpp"
 #include "world/Level.hpp"
+#include "world/LevelLoader.hpp"
+#include "world/RoomCoord.hpp"
 #include <string>
-#include <vector>
 
 class RoomManager {
   public:
@@ -12,17 +13,21 @@ class RoomManager {
     const Level &GetCurrentLevel() const;
 
     /**
-     * @brief Update the player's position, physics, and
-     * collisions against the level for this frame.
+     * @brief Checks whether the player fully left the
+     * current room through any of its four borders and, if
+     * there is a room beyond it, switches to that room.
      *
-     * @param deltaTime Time elapsed since the last frame,
-     * in seconds.
-     * @param level The level to check collisions against
-     * (read-only).
+     * On a transition, repositions `player` just inside the
+     * opposite border of the new room (side effect on the
+     * argument), keeping its position along the border it
+     * crossed.
+     *
+     * @return true if a room change happened this frame.
      */
     bool CheckRoomTransition(Player &player);
 
   private:
-    std::vector<Level> rooms;
-    int currentRoomIndex;
+  private:
+    World world;
+    RoomCoord currentRoom;
 };

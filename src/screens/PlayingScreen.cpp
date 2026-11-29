@@ -29,10 +29,8 @@ TouchesAny(const Rectangle &rect,
     return false;
 }
 
-// TODO: We need another way to read our first level
-// TODO: startingPosition should come from the level
 PlayingScreen::PlayingScreen()
-    : roomManager("assets/levels/level1.json"),
+    : roomManager(Config::INIT_LEVEL),
       player(roomManager.GetCurrentLevel().GetSpawnPoint(),
              Config::PLAYER_SPEED, MAROON) {
     player.Respawn(

@@ -1,68 +1,12 @@
 #include "Config.hpp"
 #include "world/LevelLoader.hpp"
+#include "world/LevelValidator.hpp"
 #include <array>
 #include <fstream>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
-#include <vector>
 
 namespace LevelLoader {
-    namespace {
-
-        constexpr int EXPECTED_COLS =
-            Config::VIRTUAL_WIDTH / Config::TILE_SIZE;
-        constexpr int EXPECTED_ROWS =
-            Config::VIRTUAL_HEIGHT / Config::TILE_SIZE;
-
-        static_assert(Config::VIRTUAL_WIDTH %
-                                  Config::TILE_SIZE ==
-                              0 &&
-                          Config::VIRTUAL_HEIGHT %
-                                  Config::TILE_SIZE ==
-                              0,
-                      "The virtual resolution must be a "
-                      "multiple of Config::TILE_SIZE");
-
-        /**
-         * @brief Throws if a room's grid doesn't fill the
-         * virtual resolution exactly.
-         *
-         * A mismatch doesn't crash anything, it just draws
-         * the room too big or too small and breaks the room
-         * transitions, so it's better to fail loudly here.
-         */
-        void ValidateGrid(
-            const std::vector<std::vector<int>> &tiles,
-            size_t roomIndex, const std::string &path) {
-            if ((int)tiles.size() != EXPECTED_ROWS) {
-                throw std::runtime_error(
-                    "Rooms Error: Room index " +
-                    std::to_string(roomIndex) + " has " +
-                    std::to_string(tiles.size()) +
-                    " rows, expected " +
-                    std::to_string(EXPECTED_ROWS) +
-                    " (VIRTUAL_HEIGHT / TILE_SIZE) in " +
-                    path);
-            }
-            for (size_t row = 0; row < tiles.size();
-                 row++) {
-                if ((int)tiles[row].size() !=
-                    EXPECTED_COLS) {
-                    throw std::runtime_error(
-                        "Rooms Error: Room index " +
-                        std::to_string(roomIndex) +
-                        ", row index " +
-                        std::to_string(row) + " has " +
-                        std::to_string(tiles[row].size()) +
-                        " columns, expected " +
-                        std::to_string(EXPECTED_COLS) +
-                        " (VIRTUAL_WIDTH / TILE_SIZE) in " +
-                        path);
-                }
-            }
-        }
-
-    } // namespace
 
     /**
      * @brief Loads all rooms from a level file in JSON
@@ -71,16 +15,18 @@ namespace LevelLoader {
      * @param path Path to the JSON file, relative to the
      * executable's working directory.
      *
-     * @return The loaded rooms, in the same order they
-     * appear in the file.
+     * @return The rooms by position, and the position of
+     * the room where the player starts.
      *
      * @throws std::runtime_error if the file doesn't exist,
-     * is malformed, or is missing the expected "rooms"
-     * field, or if a room is missing its "tiles" or
-     * "spawn" field or if a room's grid doesn't match the
-     * virtual resolution.
+     * is malformed, or is missing the expected "rooms" or
+     * "start" fields; if a room is missing its "pos",
+     * "tiles" or "spawn"; if two rooms share a position; if
+     * a room's grid doesn't match the virtual resolution;
+     * if the openings between neighboring rooms don't line
+     * up; or if "start" doesn't point to an existing room.
      */
-    std::vector<Level> LoadRooms(const std::string &path) {
+    World LoadWorld(const std::string &path) {
         std::ifstream file(path);
         if (!file.is_open()) {
             throw std::runtime_error("Can't open file: " +
@@ -92,48 +38,82 @@ namespace LevelLoader {
 
         if (!data.contains("rooms")) {
             throw std::runtime_error(
-                "Rooms Error: There's no room key" + path);
+                "Rooms Error: There's no room key: " +
+                path);
         }
         if (!data.at("rooms").is_array()) {
             throw std::runtime_error(
-                "Rooms Error: Room is not an array" + path);
+                "Rooms Error: Room is not an array: " +
+                path);
+        }
+        if (!data.contains("start")) {
+            throw std::runtime_error(
+                "Rooms Error: There's no start key: " +
+                path);
         }
 
-        std::vector<Level> rooms;
+        World world;
+        std::map<RoomCoord, LevelValidator::Grid> grids;
         try {
+            auto start =
+                data.at("start").get<std::array<int, 2>>();
+            world.start = {start[0], start[1]};
+
             for (const auto &roomJson : data.at("rooms")) {
+                auto pos = roomJson.at("pos")
+                               .get<std::array<int, 2>>();
+                RoomCoord coord = {pos[0], pos[1]};
+
                 auto tileData =
                     roomJson.at("tiles")
-                        .get<std::vector<
-                            std::vector<int>>>();
+                        .get<LevelValidator::Grid>();
+                LevelValidator::ValidateGrid(
+                    tileData, world.rooms.size(), path);
 
-                ValidateGrid(tileData, rooms.size(), path);
-
-                // "spawn" is [col, row] in tile
-                // coordinates, converted here to pixels.
                 auto spawnTile =
                     roomJson.at("spawn")
                         .get<std::array<int, 2>>();
-
                 Vector2 spawnPoint = {
                     (spawnTile[0] + 0.5f) *
                         Config::TILE_SIZE,
                     (float)((spawnTile[1] + 1) *
                             Config::TILE_SIZE)};
 
-                rooms.emplace_back(tileData, spawnPoint);
+                bool inserted =
+                    world.rooms
+                        .emplace(coord, Level(tileData,
+                                              spawnPoint))
+                        .second;
+                if (!inserted) {
+                    throw std::runtime_error(
+                        "Rooms Error: There are two rooms "
+                        "at position [" +
+                        std::to_string(coord.x) + ", " +
+                        std::to_string(coord.y) + "] in " +
+                        path);
+                }
+                grids.emplace(coord, std::move(tileData));
             }
         } catch (const nlohmann::json::exception &e) {
             throw std::runtime_error(
-                "Rooms Error: Invalid room in " + path +
-                ": " + e.what());
+                "Rooms Error: Invalid level data in " +
+                path + ": " + e.what());
         }
 
-        if (rooms.empty()) {
+        if (world.rooms.empty()) {
             throw std::runtime_error(
                 "Rooms Error: There are no rooms: " + path);
         }
-        return rooms;
+        if (world.rooms.find(world.start) ==
+            world.rooms.end()) {
+            throw std::runtime_error(
+                "Rooms Error: The start position [" +
+                std::to_string(world.start.x) + ", " +
+                std::to_string(world.start.y) +
+                "] has no room in " + path);
+        }
+        LevelValidator::ValidateConnections(grids, path);
+        return world;
     }
 
 } // namespace LevelLoader
