@@ -1,0 +1,24 @@
+{
+  "window": { "width": 1024, "height": 768 },
+  "fps": 60,
+
+  "player": {
+    "speed": 150.0,
+    "width": 16.0,
+    "height": 22.0
+  },
+
+  "deathDuration": 0.3,
+
+  "physics": {
+    "gravity": 1000.0,
+    "maxFallSpeed": 500.0,
+    "jumpForce": 350.0,
+    "jumpCutMultiplier": 0.4,
+    "coyoteTime": 0.10
+  },
+
+  "levels": [
+    "assets/levels/level1.json"
+  ]
+}

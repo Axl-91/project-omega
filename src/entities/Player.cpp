@@ -1,8 +1,14 @@
-#include "Config.hpp"
 #include "Physics.hpp"
+#include "app/Settings.hpp"
 #include "entities/Player.hpp"
 #include "world/Collision.hpp"
 #include <raylib.h>
+
+namespace {
+    const Settings::Values &settings() {
+        return Settings::Get();
+    }
+} // namespace
 
 Player::Player(Vector2 startPosition, float speed,
                Color color) {
@@ -13,8 +19,8 @@ Player::Player(Vector2 startPosition, float speed,
     isJumping = false;
     coyoteTimeCounter = 0.0f;
 
-    this->width = Config::PLAYER_WIDTH;
-    this->height = Config::PLAYER_HEIGHT;
+    this->width = settings().player.width;
+    this->height = settings().player.height;
 
     this->speed = speed;
     this->color = color;
@@ -22,13 +28,14 @@ Player::Player(Vector2 startPosition, float speed,
 
 void Player::Update(float deltaTime, const Level &level) {
     velocity.x = 0;
-    velocity.y += Physics::GRAVITY * deltaTime;
-    velocity.y = velocity.y > Physics::MAX_FALL_SPEED
-                     ? Physics::MAX_FALL_SPEED
-                     : velocity.y;
+    velocity.y += settings().physics.gravity * deltaTime;
+    velocity.y =
+        velocity.y > settings().physics.maxFallSpeed
+            ? settings().physics.maxFallSpeed
+            : velocity.y;
 
     if (onGround) {
-        coyoteTimeCounter = Physics::COYOTE_TIME;
+        coyoteTimeCounter = settings().physics.coyoteTime;
     } else {
         coyoteTimeCounter -= deltaTime;
         if (coyoteTimeCounter < 0.0f)
@@ -37,14 +44,14 @@ void Player::Update(float deltaTime, const Level &level) {
     bool canJump = onGround || coyoteTimeCounter > 0.0f;
 
     if (IsKeyPressed(KEY_SPACE) && canJump) {
-        velocity.y = -Physics::JUMP_FORCE;
+        velocity.y = -settings().physics.jumpForce;
         isJumping = true;
         coyoteTimeCounter = 0.0f;
     }
 
     if (IsKeyReleased(KEY_SPACE) && isJumping &&
         velocity.y < 0) {
-        velocity.y *= Physics::JUMP_CUT_MULTIPLIER;
+        velocity.y *= settings().physics.jumpCutMultiplier;
         isJumping = false;
     }
 
@@ -70,8 +77,9 @@ void Player::Respawn(Vector2 spawnPoint) {
     // spawnPoint is where the feet go (bottom-center). The
     // skin keeps the player from starting exactly flush
     // with the floor, same as in room transitions.
-    position = {spawnPoint.x - Config::PLAYER_WIDTH / 2.0f,
-                spawnPoint.y - Config::PLAYER_HEIGHT -
+    position = {spawnPoint.x -
+                    settings().player.width / 2.0f,
+                spawnPoint.y - settings().player.height -
                     Physics::COLLISION_EPSILON};
     velocity = {0.0f, 0.0f};
     onGround = false;

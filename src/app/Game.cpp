@@ -1,13 +1,22 @@
 #include "Config.hpp"
 #include "app/Game.hpp"
 #include "app/GameScreen.hpp"
+#include "app/Settings.hpp"
 #include "raylib.h"
 #include "screens/MainMenuScreen.hpp"
 
+namespace {
+    const Settings::Values &settings() {
+        return Settings::Get();
+    }
+} // namespace
+
 Game::Game() {
-    InitWindow(Config::WINDOW_WIDTH, Config::WINDOW_HEIGHT,
-               "Project Omega");
-    SetTargetFPS(Config::FPS);
+    InitWindow(settings().window.width,
+               settings().window.height, "Project Omega");
+    SetTargetFPS(settings().fps);
+
+    const Settings::Values &settings = Settings::Get();
 
     virtualScreen = std::make_unique<VirtualScreen>(
         Config::VIRTUAL_WIDTH, Config::VIRTUAL_HEIGHT);
@@ -30,8 +39,8 @@ void Game::HandleFullscreenToggle() {
             SetWindowSize(GetMonitorWidth(monitor),
                           GetMonitorHeight(monitor));
         } else {
-            SetWindowSize(Config::WINDOW_WIDTH,
-                          Config::WINDOW_HEIGHT);
+            SetWindowSize(settings().window.width,
+                          settings().window.height);
         }
         ToggleFullscreen();
     }
