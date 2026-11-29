@@ -133,10 +133,11 @@ Falling out of the bottom of a room with no room below kills the player.
 - [x] Friendly error screen when a level fails to load
 - [x] Validate level grid size against the tile size and virtual resolution
 - [x] Room grid in 2D
+- [x] Level progression (next level, level select)
       
 ### Pending
 
-- [ ] Level progression (next level, level select)
+
 - [ ] One-way platforms
 - [ ] Moving platforms
 - [ ] Sprites/animation instead of plain rectangles
