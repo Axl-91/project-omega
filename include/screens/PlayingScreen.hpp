@@ -9,6 +9,18 @@ class PlayingScreen : public GameScreen {
   public:
     explicit PlayingScreen(std::size_t levelIndex = 0);
 
+    /**
+     * @brief Creates the screen that plays the level at
+     * `levelIndex` of the settings' level list, or an
+     * ErrorScreen if that level can't be loaded.
+     *
+     * Use this instead of constructing a PlayingScreen
+     * directly: loading a level can fail, and the failure
+     * should end up on screen instead of crashing the game.
+     */
+    static std::unique_ptr<GameScreen>
+    Create(std::size_t levelIndex);
+
     ScreenResult Update(float deltaTime) override;
     void Draw() const override;
 

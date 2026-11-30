@@ -2,6 +2,7 @@
 #include "app/GameScreen.hpp"
 #include "app/Settings.hpp"
 #include "raylib.h"
+#include "screens/ErrorScreen.hpp"
 #include "screens/GameOverScreen.hpp"
 #include "screens/MainMenuScreen.hpp"
 #include "screens/PauseScreen.hpp"
@@ -63,6 +64,17 @@ void PlayingScreen::UpdateDeathEffect(float deltaTime) {
         deathTimer = 0.0f;
 }
 
+std::unique_ptr<GameScreen>
+PlayingScreen::Create(std::size_t levelIndex) {
+    try {
+        return std::make_unique<PlayingScreen>(levelIndex);
+    } catch (const std::exception &e) {
+        TraceLog(LOG_ERROR, "Could not load level %zu: %s",
+                 levelIndex + 1, e.what());
+        return std::make_unique<ErrorScreen>(e.what());
+    }
+}
+
 ScreenResult PlayingScreen::Update(float deltaTime) {
     if (IsDying()) {
         UpdateDeathEffect(deltaTime);
@@ -79,8 +91,7 @@ ScreenResult PlayingScreen::Update(float deltaTime) {
             ScreenResult result;
             if (levelIndex + 1 < settings().levels.size()) {
                 result.nextScreen =
-                    std::make_unique<PlayingScreen>(
-                        levelIndex + 1);
+                    PlayingScreen::Create(levelIndex + 1);
             } else {
                 result.nextScreen =
                     std::make_unique<GameOverScreen>();
