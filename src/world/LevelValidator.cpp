@@ -80,7 +80,8 @@ namespace LevelValidator {
         }
 
         bool IsOpen(int tile) {
-            return tile != (int)TileType::Solid;
+            return (tile != (int)TileType::Solid) &&
+                   (tile != (int)TileType::Hazard);
         }
 
         const char *SideName(Side side) {
