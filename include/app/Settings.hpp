@@ -45,6 +45,10 @@ namespace Settings {
             /// Seconds the player can still jump after
             /// leaving the ground.
             float coyoteTime;
+            /// Fastest fall while sliding down a wall, in
+            /// pixels per second. Can't be above
+            /// maxFallSpeed.
+            float wallSlideSpeed;
         } physics;
 
         /// Level files, played in this order.

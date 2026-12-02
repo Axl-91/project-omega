@@ -34,6 +34,21 @@ void Player::Update(float deltaTime, const Level &level) {
             ? settings().physics.maxFallSpeed
             : velocity.y;
 
+    // Sliding down a wall: in the air, falling, and pushing
+    // into the wall touched last frame. The fall is capped
+    // at a slower speed.
+    bool pushingIntoWall =
+        (wallContact > 0 && IsKeyDown(KEY_D)) ||
+        (wallContact < 0 && IsKeyDown(KEY_A));
+
+    isWallSliding =
+        !onGround && velocity.y > 0 && pushingIntoWall;
+
+    if (isWallSliding &&
+        velocity.y > settings().physics.wallSlideSpeed) {
+        velocity.y = settings().physics.wallSlideSpeed;
+    }
+
     if (onGround) {
         coyoteTimeCounter = settings().physics.coyoteTime;
     } else {
@@ -65,6 +80,9 @@ void Player::Update(float deltaTime, const Level &level) {
     Collision::Result result = Collision::MoveAndCollide(
         GetBounds(), delta, level.GetSolidTiles());
 
+    wallContact =
+        result.hitRight ? 1 : (result.hitLeft ? -1 : 0);
+
     position = result.position;
     onGround = result.hitGround;
     if (result.hitGround)
@@ -85,8 +103,12 @@ void Player::Respawn(Vector2 spawnPoint) {
     onGround = false;
     isJumping = false;
     coyoteTimeCounter = 0.0f;
+    wallContact = 0;
+    isWallSliding = false;
 }
 
 void Player::Draw() const {
-    DrawRectangleV(position, {width, height}, color);
+    Color drawColor = isWallSliding ? ORANGE : color;
+
+    DrawRectangleV(position, {width, height}, drawColor);
 }

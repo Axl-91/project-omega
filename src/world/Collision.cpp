@@ -5,8 +5,7 @@ namespace Collision {
     Result
     MoveAndCollide(Rectangle bounds, Vector2 delta,
                    const std::vector<Rectangle> &solids) {
-        Result result = {
-            {bounds.x, bounds.y}, false, false};
+        Result result = {};
 
         // Horizontal first, with Y still untouched.
         bounds.x += delta.x;
@@ -14,8 +13,10 @@ namespace Collision {
             if (CheckCollisionRecs(bounds, tile)) {
                 if (delta.x > 0) {
                     bounds.x = tile.x - bounds.width;
+                    result.hitRight = true;
                 } else if (delta.x < 0) {
                     bounds.x = tile.x + tile.width;
+                    result.hitLeft = true;
                 }
             }
         }

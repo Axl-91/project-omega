@@ -42,6 +42,18 @@ namespace Settings {
                             "physics.maxFallSpeed", path);
             RequirePositive(v.physics.jumpForce,
                             "physics.jumpForce", path);
+            RequirePositive(v.physics.wallSlideSpeed,
+                            "physics.wallSlideSpeed", path);
+
+            if (v.physics.wallSlideSpeed >
+                v.physics.maxFallSpeed) {
+                throw std::runtime_error(
+                    "Settings Error: "
+                    "'physics.wallSlideSpeed' can't be "
+                    "greater than 'physics.maxFallSpeed' "
+                    "in " +
+                    path);
+            }
 
             if (v.physics.jumpCutMultiplier < 0 ||
                 v.physics.jumpCutMultiplier > 1) {
@@ -122,6 +134,8 @@ namespace Settings {
                     .get<float>();
             values.physics.coyoteTime =
                 physics.at("coyoteTime").get<float>();
+            values.physics.wallSlideSpeed =
+                physics.at("wallSlideSpeed").get<float>();
 
             values.levels =
                 data.at("levels")

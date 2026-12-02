@@ -15,7 +15,8 @@
     "maxFallSpeed": 500.0,
     "jumpForce": 350.0,
     "jumpCutMultiplier": 0.4,
-    "coyoteTime": 0.10
+    "coyoteTime": 0.10,
+    "wallSlideSpeed": 60.0
   },
 
   "levels": [

@@ -61,4 +61,10 @@ class Player {
     bool onGround;
     bool isJumping;
     float coyoteTimeCounter;
+
+    /// Wall pushed against last frame:
+    /// -1 left, 1 right, 0 none.
+    int wallContact = 0;
+    /// True while sliding down a wall.
+    bool isWallSliding = false;
 };

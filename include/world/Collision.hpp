@@ -13,6 +13,10 @@ namespace Collision {
         bool hitGround;
         ///< The body moved up and was stopped by a solid.
         bool hitCeiling;
+        /// The body moved left and was stopped by a solid.
+        bool hitLeft;
+        /// The body moved right and was stopped by a solid.
+        bool hitRight;
     };
 
     /**
